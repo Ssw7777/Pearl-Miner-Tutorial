@@ -1,0 +1,45 @@
+#!/bin/bash
+# 改风扇配置并立即生效
+# 用法:
+#   pearl-fan-set <0-100>            # 所有卡统一设为该转速
+#   pearl-fan-set <0-100> <PCI槽位>   # 只设某一张
+#
+# 例:
+#   sudo pearl-fan-set 70
+#   sudo pearl-fan-set 90 00000000:02:00.0
+#
+# 建议配合 sudoers 白名单，让普通用户免密调用（见 docs/06）
+
+set -e
+PCT="${1:?usage: pearl-fan-set <0-100> [pci-bus-id]}"
+BUS="${2:-}"
+CFG=/etc/pearl-fans.json
+
+python3 - "$PCT" "$BUS" "$CFG" <<'PY'
+import json
+import pathlib
+import sys
+
+pct = int(sys.argv[1])
+bus = sys.argv[2]
+cfg = pathlib.Path(sys.argv[3])
+
+try:
+    d = json.loads(cfg.read_text(encoding="utf-8"))
+except Exception:
+    d = {"default": 70, "by_bus": {}}
+
+if not isinstance(d.get("by_bus"), dict):
+    d["by_bus"] = {}
+
+if bus:
+    d["by_bus"][bus] = pct
+else:
+    d["default"] = pct
+    d["by_bus"] = {}
+
+cfg.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+print("配置已更新:", json.dumps(d, ensure_ascii=False))
+PY
+
+exec /usr/bin/python3 /usr/local/bin/pearl-fan.py --config "$CFG"
