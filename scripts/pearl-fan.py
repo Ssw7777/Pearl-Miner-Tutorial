@@ -3,12 +3,12 @@
 
 用法:
   pearl-fan.py 70                          所有卡 70%
-  pearl-fan.py 90 --bus 00000000:02:00.0   只设某一张（按 PCI 槽位）
+  pearl-fan.py 90 --bus <PCI_BUS_ID>   只设某一张（按 PCI 槽位）
   pearl-fan.py --config /etc/pearl-fans.json  按卡配置
   pearl-fan.py auto                        恢复驱动自动曲线
 
 配置文件格式:
-  {"default": 70, "by_bus": {"00000000:02:00.0": 90}}
+  {"default": 70, "by_bus": {}}
 
 注意：必须以 root 运行，否则 NVML 会返回 Insufficient Permissions。
 """

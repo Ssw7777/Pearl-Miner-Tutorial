@@ -6,7 +6,7 @@
 #
 # 例:
 #   sudo pearl-fan-set 70
-#   sudo pearl-fan-set 90 00000000:02:00.0
+#   sudo pearl-fan-set 90 <PCI_BUS_ID>
 #
 # 建议配合 sudoers 白名单，让普通用户免密调用（见 docs/06）
 
